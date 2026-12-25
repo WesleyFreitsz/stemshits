@@ -28,13 +28,6 @@
   font-size: 1.5rem;
 }
 
-.back {
-  padding: 8px 0;
-  font-size: 1rem;
-  text-underline-offset: 5px;
-  text-decoration-color: rgb(248 236 212 / 45%);
-}
-
 .sign {
   position: absolute;
   z-index: 1;
@@ -418,6 +411,6 @@ p.options {
   }
 
   .sign {
-    top: 62px;
+    top: 74px;
   }
 }

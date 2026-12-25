@@ -72,7 +72,7 @@ export function SongWall({ count }: { count: number }) {
         })}
       </ol>
       {started && (
-        <button type="button" className={styles.reset} onClick={restart}>
+        <button type="button" className={`enamel dark ${styles.reset}`} onClick={restart}>
           Começar de novo
         </button>
       )}

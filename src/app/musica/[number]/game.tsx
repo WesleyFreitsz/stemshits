@@ -89,7 +89,7 @@ export function Game({ number, total, layers }: GameProps) {
           <Link href="/" className="wordmark">
             stemshits
           </Link>
-          <Link href="/#musicas" className={styles.back}>
+          <Link href="/#musicas" className="enamel dark">
             Ver todas
           </Link>
         </nav>

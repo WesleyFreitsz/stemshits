@@ -182,16 +182,6 @@
 
 .reset {
   margin-top: 32px;
-  padding: 10px 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.reset:hover {
-  color: var(--cream);
 }
 
 @media (max-width: 1000px) {
