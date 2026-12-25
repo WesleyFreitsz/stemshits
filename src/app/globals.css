@@ -81,12 +81,6 @@ button:disabled {
   font-size: clamp(3.5rem, 13vw, 10rem);
 }
 
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .enamel {
   display: inline-flex;
   align-items: center;
