@@ -6,21 +6,23 @@ import { newRound, parseProgress, splitPack, type Progress, type Round } from '.
 const KEY = 'stemshits:progresso';
 const CHANGED = 'stemshits:mudou';
 
-let memory: string | null = null;
+let unsaved: string | null = null;
 
 function read(): string | null {
   try {
-    return localStorage.getItem(KEY);
+    return unsaved ?? localStorage.getItem(KEY);
   } catch {
-    return memory;
+    return null;
   }
 }
 
 function write(value: string) {
-  memory = value;
   try {
     localStorage.setItem(KEY, value);
-  } catch {}
+    unsaved = null;
+  } catch {
+    unsaved = value;
+  }
   window.dispatchEvent(new Event(CHANGED));
 }
 
