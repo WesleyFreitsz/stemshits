@@ -1,29 +1,22 @@
 import type { Metadata, Viewport } from 'next';
+import { Caprasimo, Instrument_Sans } from 'next/font/google';
+import type { ReactNode } from 'react';
 import './globals.css';
 
+const display = Caprasimo({ subsets: ['latin'], weight: '400', variable: '--font-display' });
+const sans = Instrument_Sans({ subsets: ['latin'], variable: '--font-sans' });
+
 export const metadata: Metadata = {
-  title: 'STEMSHITS | Jogo de Adivinhação Musical por Instrumentos',
-  description: 'Escaneie a carta física com o QR Code, ouça a música separada por camadas de instrumentos e pontue adivinhando com o menor número de faixas!',
-  keywords: ['stemshits', 'hitster', 'jogo musical', 'board game', 'stems', 'the weeknd', 'spotify'],
+  title: { default: 'Stemshits', template: '%s | Stemshits' },
+  description: 'Dez músicas sem nome. Cada uma começa só com a bateria. Descubra qual é antes de a voz entrar.',
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 1,
-  themeColor: '#08080d',
-};
+export const viewport: Viewport = { themeColor: '#0f0906' };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" className="dark bg-[#08080d]">
-      <body className="min-h-screen bg-[#08080d] text-slate-100 antialiased selection:bg-amber-400 selection:text-black">
-        {children}
-      </body>
+    <html lang="pt-BR" className={`${display.variable} ${sans.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
