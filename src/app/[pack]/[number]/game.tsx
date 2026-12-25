@@ -125,7 +125,7 @@ export function Game({ pack, number, total, layers, sources }: GameProps) {
           )}
         </div>
 
-        <ol className={styles.channels}>
+        <ol className={styles.channels} aria-live="polite">
           {layers.map((name, index) => {
             const position = index + 1;
             const open = position <= unlocked;
