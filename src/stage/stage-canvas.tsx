@@ -30,13 +30,7 @@ export function StageCanvas({ instruments, gel, poster, lit, solved, stageRef }:
 
     void Promise.all([import('./scene'), document.fonts.ready]).then(([{ createStage }]) => {
       if (abort.signal.aborted) return;
-      let current: Stage;
-      try {
-        current = createStage(surface, { instruments: cast.split(',') as InstrumentKind[], gel, still });
-      } catch {
-        element.style.backgroundImage = `url(${poster})`;
-        return;
-      }
+      const current = createStage(surface, { instruments: cast.split(',') as InstrumentKind[], gel, still });
       stage.current = current;
       if (stageRef) stageRef.current = current;
       current.light(state.current.lit, state.current.solved, false);
@@ -57,6 +51,8 @@ export function StageCanvas({ instruments, gel, poster, lit, solved, stageRef }:
         stage.current = null;
         if (stageRef) stageRef.current = null;
       });
+    }).catch(() => {
+      element.style.backgroundImage = `url(${poster})`;
     });
     return () => abort.abort();
   }, [cast, gel, poster, stageRef]);
