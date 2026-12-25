@@ -70,6 +70,23 @@ button:disabled {
   text-decoration: none;
 }
 
+.notice {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  padding: clamp(40px, 9vw, 120px) var(--gutter);
+}
+
+.notice h1 {
+  font-size: clamp(3.5rem, 13vw, 10rem);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .enamel {
   display: inline-flex;
   align-items: center;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, type CSSProperties, type RefObject } from 'react';
 import type { InstrumentKind } from './instruments';
 import type { Stage } from './scene';
 import styles from './stage-canvas.module.css';
@@ -34,6 +34,7 @@ export function StageCanvas({ instruments, gel, poster, lit, solved, stageRef }:
       try {
         current = createStage(surface, { instruments: cast.split(',') as InstrumentKind[], gel, still });
       } catch {
+        element.style.backgroundImage = `url(${poster})`;
         return;
       }
       stage.current = current;
@@ -58,7 +59,7 @@ export function StageCanvas({ instruments, gel, poster, lit, solved, stageRef }:
       });
     });
     return () => abort.abort();
-  }, [cast, gel, stageRef]);
+  }, [cast, gel, poster, stageRef]);
 
   useEffect(() => {
     const celebrate = solved && !state.current.solved && state.current.lit > 0;
@@ -67,7 +68,7 @@ export function StageCanvas({ instruments, gel, poster, lit, solved, stageRef }:
   }, [lit, solved]);
 
   return (
-    <div ref={host} className={styles.host} style={{ backgroundImage: `url(${poster})` }} aria-hidden="true">
+    <div ref={host} className={styles.host} style={{ '--gel': gel } as CSSProperties} aria-hidden="true">
       <canvas ref={canvas} className={styles.canvas} />
     </div>
   );

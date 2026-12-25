@@ -1,7 +1,7 @@
 .host {
   position: absolute;
   inset: 0;
-  background: var(--night) center 62% / cover;
+  background: color-mix(in oklab, var(--gel) 14%, var(--night)) center 62% / cover;
 }
 
 .canvas {

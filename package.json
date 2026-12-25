@@ -3,6 +3,9 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
+    "synth": "node -e \"fs.copyFileSync('node_modules/spessasynth_lib/dist/spessasynth_processor.min.js','public/timbres/processor.js')\"",
+    "predev": "npm run synth",
+    "prebuild": "npm run synth",
     "dev": "next dev -p 3104",
     "build": "next build",
     "start": "next start -p 3104",
@@ -15,6 +18,7 @@
     "next": "16.5.3",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "spessasynth_lib": "^4.4.13",
     "three": "^0.188.0"
   },
   "devDependencies": {

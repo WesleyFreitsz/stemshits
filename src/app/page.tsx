@@ -1,11 +1,12 @@
-import { StageCanvas } from '../stage/stage-canvas';
+import { packs } from '../server/songs';
 import { gels } from '../stage/cast';
 import type { InstrumentKind } from '../stage/instruments';
-import { songs } from '../server/songs';
-import { NextSong, SongWall } from './song-wall';
+import { StageCanvas } from '../stage/stage-canvas';
+import { PackWall } from './pack-wall';
 import styles from './page.module.css';
 
 const band: InstrumentKind[] = ['drums', 'bass', 'organ', 'guitar', 'voice'];
+const total = packs.reduce((sum, { songs }) => sum + songs.length, 0);
 
 export default function HomePage() {
   return (
@@ -15,13 +16,15 @@ export default function HomePage() {
         <div className={styles.sign}>
           <h1 className={styles.title}>stemshits</h1>
           <p className={styles.intro}>
-            Dez músicas sem nome. Cada uma começa só com a bateria. Errar ou pular acende o próximo instrumento e custa um
+            {total} músicas sem nome. Cada uma começa só com a bateria. Errar ou pular acende o próximo instrumento e custa um
             ponto.
           </p>
-          <NextSong count={songs.length} />
+          <a href="#pacotes" className={`enamel ${styles.start}`}>
+            Escolher um pacote
+          </a>
         </div>
       </header>
-      <SongWall count={songs.length} />
+      <PackWall packs={packs.map(({ slug, name, set, gel, songs }) => ({ slug, name, set, gel, count: songs.length }))} />
     </main>
   );
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-export type InstrumentKind = 'drums' | 'bass' | 'guitar' | 'synth' | 'piano' | 'organ' | 'backing' | 'voice';
+export type InstrumentKind = 'drums' | 'bass' | 'guitar' | 'synth' | 'piano' | 'organ' | 'strings' | 'horn' | 'backing' | 'voice';
 
 type Vec = [number, number, number];
 
@@ -315,6 +315,62 @@ function organ(accent: string) {
   return group;
 }
 
+function strings() {
+  const group = new THREE.Group();
+  const cello = new THREE.Group();
+  const varnish = lacquer('#8d3f17');
+  const ebony = lacquer('#17100d');
+  const steel = metal('#a08d74', 0.5);
+  const outline: [number, number][] = [
+    [0, -0.4], [0.17, -0.385], [0.25, -0.27], [0.215, -0.12], [0.135, -0.05], [0.125, 0.06], [0.185, 0.13], [0.2, 0.24], [0.13, 0.345], [0, 0.37],
+  ];
+  const mirrored = outline.slice(1, -1).reverse().map(([x, y]): [number, number] => [-x, y]);
+  cello.add(part(new THREE.ExtrudeGeometry(smoothShape([...outline, ...mirrored]), { depth: 0.13, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.024, bevelSegments: 6 }), varnish, [0, 0, -0.065]));
+  cello.add(part(new RoundedBoxGeometry(0.042, 0.78, 0.03, 3, 0.012), ebony, [0, 0.52, 0.115]));
+  cello.add(part(new RoundedBoxGeometry(0.05, 0.42, 0.05, 3, 0.016), varnish, [0, 0.62, 0.075]));
+  cello.add(part(new THREE.TorusGeometry(0.036, 0.018, 10, 24), varnish, [0, 0.97, 0.08], [0, Math.PI / 2, 0]));
+  cello.add(part(new RoundedBoxGeometry(0.12, 0.012, 0.05, 2, 0.004), lacquer('#d6a05e'), [0, -0.11, 0.125]));
+  cello.add(part(new RoundedBoxGeometry(0.055, 0.2, 0.02, 3, 0.008), ebony, [0, -0.27, 0.115]));
+  for (const side of [-1, 1]) {
+    cello.add(part(new THREE.TorusGeometry(0.052, 0.006, 8, 24, Math.PI * 1.15), ebony, [side * 0.1, -0.09, 0.092], [0, 0, side > 0 ? -1.1 : 2.0]));
+    for (const y of [0.87, 0.91]) cello.add(part(new THREE.CylinderGeometry(0.009, 0.013, 0.07, 10), ebony, [side * 0.055, y, 0.08], [0, 0, Math.PI / 2]));
+  }
+  for (let index = 0; index < 4; index++) cello.add(rod([(index - 1.5) * 0.013, -0.2, 0.135], [(index - 1.5) * 0.008, 0.9, 0.134], 0.0016, steel));
+  cello.add(rod([0, -0.4, 0], [0, -0.64, 0.05], 0.009, chrome()));
+  cello.scale.setScalar(1.25);
+  cello.position.set(0, 0.8, 0);
+  cello.rotation.set(-0.2, 0.18, 0.06);
+  group.add(cello, rod([0.42, 0.02, 0.2], [0.24, 1.5, -0.06], 0.009, lacquer('#5a2a12')), rod([0.435, 0.02, 0.22], [0.255, 1.5, -0.04], 0.004, matte('#efe6d2')));
+  const iron = matte('#1c1815', 0.4);
+  group.add(rod([0, 0.95, -0.24], [-0.28, 0, 0.02], 0.013, iron), rod([0, 0.95, -0.24], [0.28, 0, 0.02], 0.013, iron), rod([0, 0.95, -0.24], [0, 0, -0.55], 0.013, iron));
+  return group;
+}
+
+function horn() {
+  const group = new THREE.Group();
+  const gold = brass();
+  gold.side = THREE.DoubleSide;
+  const pearl = matte('#f1e6cd', 0.3);
+  const trumpet = new THREE.Group();
+  const flare = [[0.02, 0], [0.022, 0.14], [0.03, 0.24], [0.05, 0.31], [0.088, 0.355], [0.128, 0.372]].map(([x, y]) => new THREE.Vector2(x, y));
+  trumpet.add(part(new THREE.LatheGeometry(flare, 48), gold, [0.18, 0.05, 0], [0, 0, -Math.PI / 2]));
+  trumpet.add(part(new THREE.TorusGeometry(0.128, 0.006, 10, 48), gold, [0.552, 0.05, 0], [0, Math.PI / 2, 0]));
+  const tube = (points: Vec[]) => part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point))), 80, 0.018, 12), gold);
+  trumpet.add(tube([[-0.52, 0.05, 0], [-0.1, 0.05, 0], [0.24, 0.05, 0]]));
+  trumpet.add(tube([[-0.24, 0.05, 0.03], [-0.33, 0.02, 0.035], [-0.33, -0.09, 0.035], [-0.22, -0.12, 0.035], [0.16, -0.12, 0.035], [0.27, -0.09, 0.03], [0.27, 0.02, 0.02], [0.16, 0.05, 0.02]]));
+  for (const x of [-0.08, 0, 0.08]) {
+    trumpet.add(part(new THREE.CylinderGeometry(0.029, 0.029, 0.23, 24), gold, [x, -0.02, 0.018]));
+    trumpet.add(part(new THREE.CylinderGeometry(0.011, 0.011, 0.07, 12), chrome(), [x, 0.12, 0.018]), part(new THREE.CylinderGeometry(0.021, 0.021, 0.012, 20), pearl, [x, 0.158, 0.018]));
+  }
+  trumpet.add(part(new THREE.CylinderGeometry(0.034, 0.016, 0.07, 20), chrome(), [-0.55, 0.05, 0], [0, 0, Math.PI / 2]));
+  trumpet.scale.setScalar(1.5);
+  trumpet.position.set(0, 1.16, 0);
+  trumpet.rotation.set(0, -0.5, 0.2);
+  const iron = matte('#1c1815', 0.4);
+  group.add(trumpet, rod([0, 0.25, 0], [0, 1.0, 0], 0.016, iron), tripod(0, 0, 0.32, iron));
+  return group;
+}
+
 function classicMicrophone(height: number) {
   const group = new THREE.Group();
   const steel = chrome();
@@ -363,6 +419,10 @@ export function buildInstrument(kind: InstrumentKind, accent: string): THREE.Gro
       return piano();
     case 'organ':
       return organ(accent);
+    case 'strings':
+      return strings();
+    case 'horn':
+      return horn();
     case 'backing':
       return backing();
     case 'voice':

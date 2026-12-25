@@ -1,9 +1,11 @@
 export const LAYER_COUNT = 5;
+export const STORE = 'https://music.apple.com/';
 
 export interface Answer {
   title: string;
   artist: string;
   year: number;
+  link?: string;
 }
 
 export interface Round {
@@ -12,7 +14,7 @@ export interface Round {
   answer: Answer | null;
 }
 
-export type Progress = Record<number, Round>;
+export type Progress = Record<string, Round>;
 
 export type GuessResult = { correct: boolean; answer: Answer | null };
 
@@ -35,6 +37,17 @@ export function applyGuess(round: Round, guess: string | null, result: GuessResu
   return { attempts: [...round.attempts, guess], solved: result.correct, answer: result.answer };
 }
 
+export const roundKey = (pack: string, number: number) => `${pack}/${number}`;
+
+export function splitPack(progress: Progress, pack: string): { inside: Progress; outside: Progress } {
+  const entries = Object.entries(progress);
+  const belongs = ([key]: [string, Round]) => key.startsWith(`${pack}/`);
+  return {
+    inside: Object.fromEntries(entries.filter(belongs)),
+    outside: Object.fromEntries(entries.filter((entry) => !belongs(entry))),
+  };
+}
+
 export function summarize(progress: Progress): { solved: number; points: number } {
   const rounds = Object.values(progress);
   return {
@@ -45,7 +58,8 @@ export function summarize(progress: Progress): { solved: number; points: number 
 
 function isAnswer(value: unknown): value is Answer {
   if (typeof value !== 'object' || value === null) return false;
-  const { title, artist, year } = value as Partial<Answer>;
+  const { title, artist, year, link } = value as Partial<Answer>;
+  if (link !== undefined && !(typeof link === 'string' && link.startsWith(STORE))) return false;
   return typeof title === 'string' && typeof artist === 'string' && typeof year === 'number';
 }
 

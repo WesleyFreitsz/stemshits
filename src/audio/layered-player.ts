@@ -1,3 +1,7 @@
+import { levelsFor } from '../stage/cast';
+import type { InstrumentKind } from '../stage/instruments';
+
+const BANDS = 4;
 const CROSSFADE_SECONDS = 0.04;
 
 export class LayeredPlayer {
@@ -50,14 +54,15 @@ export class LayeredPlayer {
     return this.context.suspend();
   }
 
-  bands(count: number): number[] {
+  levels(instruments: InstrumentKind[]): number[] {
     this.analyser.getByteFrequencyData(this.spectrum);
     const usable = this.spectrum.length / 2;
-    return Array.from({ length: count }, (_, band) => {
-      const from = Math.floor(usable * (band / count) ** 2);
-      const to = Math.max(from + 1, Math.floor(usable * ((band + 1) / count) ** 2));
+    const bands = Array.from({ length: BANDS }, (_, band) => {
+      const from = Math.floor(usable * (band / BANDS) ** 2);
+      const to = Math.max(from + 1, Math.floor(usable * ((band + 1) / BANDS) ** 2));
       return this.spectrum.subarray(from, to).reduce((sum, value) => sum + value, 0) / (to - from) / 255;
     });
+    return levelsFor(instruments, bands);
   }
 
   dispose(): void {
