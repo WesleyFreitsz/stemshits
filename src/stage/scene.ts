@@ -18,6 +18,7 @@ interface Lamp {
   shakers: THREE.Object3D[];
   power: { value: number };
   on: boolean;
+  hit: number;
   level: number;
 }
 
@@ -275,7 +276,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
       child.userData.tilt = child.rotation.z;
       shakers.push(child);
     });
-    return { light, beam, lens, instrument, shakers, power: { value: 0 }, on: false, level: 0 };
+    return { light, beam, lens, instrument, shakers, power: { value: 0 }, on: false, hit: 0, level: 0 };
   });
 
   const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 14, 10), new THREE.MeshBasicMaterial(), 34);
@@ -318,6 +319,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
     camera.lookAt(lookAt);
 
     for (const lamp of lamps) {
+      lamp.level += (lamp.hit - lamp.level) * 0.35;
       const power = lamp.power.value;
       const pulse = 0.86 + lamp.level * 0.42;
       lamp.light.intensity = LAMP_CANDELA * power * pulse;
@@ -396,7 +398,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
     },
     levels(values: number[]) {
       lamps.forEach((lamp, index) => {
-        lamp.level += ((values[index] ?? 0) - lamp.level) * 0.35;
+        lamp.hit = values[index] ?? 0;
       });
     },
     point(x: number, y: number) {
@@ -427,7 +429,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
       lamps.forEach((lamp) => gsap.killTweensOf(lamp.power));
       gsap.killTweensOf(mood);
       scene.traverse((child) => {
-        if (child instanceof THREE.Light) child.dispose();
+        if (child instanceof THREE.Light || child instanceof THREE.InstancedMesh) child.dispose();
         if (!(child instanceof THREE.Mesh || child instanceof THREE.Points)) return;
         child.geometry.dispose();
         for (const material of [child.material].flat() as THREE.Material[]) {
@@ -438,6 +440,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
       room.dispose();
       reflections.dispose();
       environment.dispose();
+      renderer.setSize(1, 1, false);
       renderer.dispose();
     },
   };
