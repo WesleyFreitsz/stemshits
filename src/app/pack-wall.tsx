@@ -19,7 +19,7 @@ interface PackCard {
 export function PackWall({ packs }: { packs: PackCard[] }) {
   const { progress } = useProgress();
   const songs = packs.reduce((sum, { count }) => sum + count, 0);
-  const total = summarize(progress);
+  const total = summarize(Object.fromEntries(packs.flatMap(({ slug }) => Object.entries(splitPack(progress, slug).inside))));
 
   return (
     <section id="pacotes" className={styles.songs}>
