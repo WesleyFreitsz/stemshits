@@ -10,7 +10,7 @@ Projeto de portfólio, sem fins comerciais.
 
 A primeira tentativa foi separar os instrumentos de uma gravação pronta. Não presta: a voz e a guitarra vazam na bateria e entregam a resposta.
 
-A solução foi usar MIDI, em que cada instrumento já vem na própria trilha. Um script em Python leu milhares de arquivos e, para cada música, escolheu o melhor: precisa ter bateria, baixo, acompanhamento e melodia. A melodia é achada pelo nome da trilha, pelo canal 4 (convenção de karaokê) ou casando o tempo das letras com o das notas. Depois o script recorta o trecho mais cheio, sempre em compassos inteiros, para o loop não tropeçar.
+A solução foi usar MIDI, em que cada instrumento já vem na própria trilha. O script `scripts/arrange.py` lê uma pasta com milhares de arquivos e, para cada música, escolhe o melhor: precisa ter bateria, baixo, acompanhamento e melodia. A melodia é achada pelo nome da trilha, pelo canal 4 (convenção de karaokê) ou casando o tempo das letras com o das notas. Depois o script recorta o trecho mais cheio, sempre em compassos inteiros, para o loop não tropeçar.
 
 No navegador, um sintetizador em AudioWorklet toca o trecho. Os timbres são arquivos separados, um por instrumento, então cada música baixa só os que usa. O código está em `src/audio/midi-player.ts`.
 
@@ -42,6 +42,18 @@ npm run dev
 Abra http://localhost:3104.
 
 `npm test` confere a pontuação, a busca, a leitura do progresso salvo e se toda música tem o seu som.
+
+## Acrescentar músicas
+
+Precisa de [uv](https://docs.astral.sh/uv/).
+
+1. Escreva a música no pacote dela em `scripts/songs.txt`, no formato `Título | Artista | Ano`.
+2. Junte os MIDIs numa pasta, com o artista e o título da lista no nome: `Artista/Título.mid` ou `Artista - Título.mid`. Se houver várias versões, o script fica com a melhor.
+3. Rode `uv run scripts/arrange.py <pasta>` e depois `npm test`.
+
+O script só acrescenta o que falta, sempre no fim do pacote, porque o progresso salvo de cada jogador usa o número da música. Se a música pedir um timbre que não está em `public/timbres`, ele mostra o comando de `scripts/timbres.mjs` que recorta esse timbre da fonte MuseScore General.
+
+`uv run scripts/test_arrange.py` confere a escolha da melodia e o recorte.
 
 ## Créditos
 
