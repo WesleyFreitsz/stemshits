@@ -356,6 +356,35 @@ p.options {
   width: 30px;
 }
 
+@media (min-width: 1001px) and (max-width: 1320px) {
+  .amp {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 20px 28px;
+  }
+
+  .guess,
+  .result {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 10px 20px;
+  }
+
+  .guess label,
+  .guess [role='alert'],
+  .result p {
+    grid-column: 1 / -1;
+  }
+
+  .result > * {
+    justify-self: start;
+  }
+
+  .channel {
+    min-height: 124px;
+  }
+}
+
 @media (max-width: 1000px) {
   .page {
     grid-template-rows: clamp(300px, 44svh, 460px) auto;

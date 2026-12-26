@@ -40,6 +40,15 @@ const spots: { at: [number, number, number]; turn: number; lamp: [number, number
   { at: [1.25, 0, 0.95], turn: -0.22, lamp: [1.0, 2.4], aim: 1.25 },
 ];
 
+const WIDE = new Set<InstrumentKind>(['piano', 'organ', 'synth']);
+
+function placesFor(instruments: InstrumentKind[]) {
+  const places = [...spots];
+  const slim = instruments.findIndex((kind, index) => index > 1 && index < 4 && !WIDE.has(kind));
+  if (WIDE.has(instruments[1]) && slim > 0) [places[1], places[slim]] = [places[slim], places[1]];
+  return places;
+}
+
 function random(seed: number) {
   let state = seed;
   return () => {
@@ -225,8 +234,9 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
     return light;
   });
 
+  const places = placesFor(options.instruments);
   const lamps: Lamp[] = options.instruments.map((kind, index) => {
-    const place = spots[index];
+    const place = places[index];
     const instrument = buildInstrument(kind, options.gel);
     instrument.position.set(...place.at);
     instrument.rotation.y = place.turn;
