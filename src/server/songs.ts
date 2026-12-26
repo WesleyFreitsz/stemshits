@@ -20,10 +20,16 @@ export interface Pack {
 const FIXED: Order = [0, 1, 2, 3, 4];
 const SHUFFLES: readonly Order[] = [FIXED, [0, 1, 3, 2, 4], [0, 2, 1, 3, 4], [0, 2, 3, 1, 4], [0, 3, 1, 2, 4], [0, 3, 2, 1, 4]];
 
-export function shuffle(seed: string): Order {
+function draw(seed: string): number {
   let hash = 2166136261;
   for (const letter of seed) hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619) >>> 0;
-  return SHUFFLES[(hash >>> 8) % SHUFFLES.length];
+  return hash;
+}
+
+function orderOf(pack: string, index: number): Order {
+  const block = Math.floor(index / SHUFFLES.length);
+  const drawn = SHUFFLES.toSorted((a, b) => draw(`${pack}${block}${a}`) - draw(`${pack}${block}${b}`));
+  return drawn[index % SHUFFLES.length];
 }
 
 function namesInOrder(names: Layers, order: Order): Layers {
@@ -36,8 +42,8 @@ const arranged = (slug: string, name: string, gel: number, entries: Entry[]): Pa
   name,
   gel,
   set: entries.filter((entry) => entry.some((text) => /Guitarra|Violão/.test(String(text)))).length > entries.length / 2 ? 'guitarra' : 'teclado',
-  songs: entries.map(([title, artist, year, third, fourth]) => {
-    const order = shuffle(`${title} ${artist}`);
+  songs: entries.map(([title, artist, year, third, fourth], index) => {
+    const order = orderOf(slug, index);
     return { title, artist, year, order, layers: namesInOrder(['Bateria', 'Baixo', third, fourth, 'Melodia da voz'], order) };
   }),
 });
