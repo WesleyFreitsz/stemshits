@@ -1,0 +1,433 @@
+# pop
+Billie Jean | Michael Jackson | 1982
+Beat It | Michael Jackson | 1982
+Thriller | Michael Jackson | 1982
+Smooth Criminal | Michael Jackson | 1987
+Black or White | Michael Jackson | 1991
+Like a Prayer | Madonna | 1989
+Like a Virgin | Madonna | 1984
+La Isla Bonita | Madonna | 1986
+Material Girl | Madonna | 1984
+I Will Always Love You | Whitney Houston | 1992
+I Wanna Dance with Somebody | Whitney Houston | 1987
+My Heart Will Go On | Celine Dion | 1997
+Believe | Cher | 1998
+Happy | Pharrell Williams | 2013
+Your Song | Elton John | 1970
+I'm Still Standing | Elton John | 1983
+I Just Called to Say I Love You | Stevie Wonder | 1984
+Isn't She Lovely | Stevie Wonder | 1976
+True Colors | Cyndi Lauper | 1986
+Uptown Girl | Billy Joel | 1983
+Eternal Flame | The Bangles | 1988
+It Must Have Been Love | Roxette | 1987
+Listen to Your Heart | Roxette | 1988
+Faith | George Michael | 1987
+Red Red Wine | UB40 | 1983
+# rock
+Bohemian Rhapsody | Queen | 1975
+We Are the Champions | Queen | 1977
+Another One Bites the Dust | Queen | 1980
+I Want to Break Free | Queen | 1984
+Somebody to Love | Queen | 1976
+Smells Like Teen Spirit | Nirvana | 1991
+Back in Black | AC/DC | 1980
+Highway to Hell | AC/DC | 1979
+You Shook Me All Night Long | AC/DC | 1980
+Sweet Child O' Mine | Guns N' Roses | 1987
+November Rain | Guns N' Roses | 1991
+Hotel California | Eagles | 1976
+Enter Sandman | Metallica | 1991
+Nothing Else Matters | Metallica | 1991
+Wish You Were Here | Pink Floyd | 1975
+Smoke on the Water | Deep Purple | 1972
+Paranoid | Black Sabbath | 1970
+Stairway to Heaven | Led Zeppelin | 1971
+Whole Lotta Love | Led Zeppelin | 1969
+Born to Be Wild | Steppenwolf | 1968
+Have You Ever Seen the Rain | Creedence Clearwater Revival | 1970
+With or Without You | U2 | 1987
+Sunday Bloody Sunday | U2 | 1983
+Layla | Eric Clapton | 1970
+Sultans of Swing | Dire Straits | 1978
+I Was Made for Lovin' You | KISS | 1979
+Rock and Roll All Nite | KISS | 1975
+Californication | Red Hot Chili Peppers | 1999
+Under the Bridge | Red Hot Chili Peppers | 1991
+Angie | The Rolling Stones | 1973
+Start Me Up | The Rolling Stones | 1981
+Light My Fire | The Doors | 1967
+Riders on the Storm | The Doors | 1971
+Dream On | Aerosmith | 1973
+More Than a Feeling | Boston | 1976
+Should I Stay or Should I Go | The Clash | 1982
+I Love Rock 'n' Roll | Joan Jett & the Blackhearts | 1981
+The Joker | Steve Miller Band | 1973
+# brasileiras
+Águas de Março | Elis Regina & Tom Jobim | 1974
+Mas Que Nada | Jorge Ben Jor | 1963
+País Tropical | Jorge Ben Jor | 1969
+Não Quero Dinheiro (Só Quero Amar) | Tim Maia | 1971
+Azul da Cor do Mar | Tim Maia | 1970
+Primavera | Tim Maia | 1970
+Gostava Tanto de Você | Tim Maia | 1973
+Do Leme ao Pontal | Tim Maia | 1986
+Como Nossos Pais | Elis Regina | 1976
+O Bêbado e a Equilibrista | Elis Regina | 1979
+Romaria | Elis Regina | 1977
+Aquele Abraço | Gilberto Gil | 1969
+Andar com Fé | Gilberto Gil | 1982
+Domingo no Parque | Gilberto Gil | 1967
+Flor de Lis | Djavan | 1976
+Oceano | Djavan | 1989
+Sina | Djavan | 1982
+O Mundo É um Moinho | Cartola | 1976
+Asa Branca | Luiz Gonzaga | 1947
+O Xote das Meninas | Luiz Gonzaga | 1953
+Lança Perfume | Rita Lee | 1980
+Mania de Você | Rita Lee | 1979
+Ovelha Negra | Rita Lee | 1975
+Emoções | Roberto Carlos | 1981
+Detalhes | Roberto Carlos | 1971
+Como É Grande o Meu Amor por Você | Roberto Carlos | 1967
+Garota de Ipanema | Tom Jobim | 1963
+Wave | Tom Jobim | 1967
+Chega de Saudade | João Gilberto | 1959
+O Leãozinho | Caetano Veloso | 1977
+Você É Linda | Caetano Veloso | 1983
+Sampa | Caetano Veloso | 1978
+Alegria, Alegria | Caetano Veloso | 1967
+Travessia | Milton Nascimento | 1967
+Maria, Maria | Milton Nascimento | 1978
+Canção da América | Milton Nascimento | 1980
+Coração de Estudante | Milton Nascimento | 1983
+Tropicana | Alceu Valença | 1982
+Eu Só Quero um Xodó | Dominguinhos | 1973
+Frevo Mulher | Zé Ramalho | 1979
+Chão de Giz | Zé Ramalho | 1978
+A Banda | Chico Buarque | 1966
+Roda Viva | Chico Buarque | 1967
+Cotidiano | Chico Buarque | 1971
+João e Maria | Chico Buarque | 1977
+Tarde em Itapoã | Vinicius de Moraes & Toquinho | 1971
+Aquarela | Toquinho | 1983
+Carinhoso | Pixinguinha | 1937
+Aquarela do Brasil | Ary Barroso | 1939
+Fogo e Paixão | Wando | 1985
+Whisky a Go Go | Roupa Nova | 1984
+# rock-nacional
+Tempo Perdido | Legião Urbana | 1986
+Eduardo e Mônica | Legião Urbana | 1986
+Faroeste Caboclo | Legião Urbana | 1987
+Que País É Este | Legião Urbana | 1987
+Será | Legião Urbana | 1985
+Índios | Legião Urbana | 1986
+Monte Castelo | Legião Urbana | 1989
+Há Tempos | Legião Urbana | 1989
+Geração Coca-Cola | Legião Urbana | 1985
+Exagerado | Cazuza | 1985
+Codinome Beija-Flor | Cazuza | 1985
+O Tempo Não Para | Cazuza | 1988
+Faz Parte do Meu Show | Cazuza | 1988
+Bete Balanço | Barão Vermelho | 1984
+Pro Dia Nascer Feliz | Barão Vermelho | 1983
+Anna Júlia | Los Hermanos | 1999
+Mulher de Fases | Raimundos | 1999
+Meu Erro | Os Paralamas do Sucesso | 1984
+Lanterna dos Afogados | Os Paralamas do Sucesso | 1989
+Uma Brasileira | Os Paralamas do Sucesso | 1995
+Garota Nacional | Skank | 1996
+Resposta | Skank | 1998
+Jackie Tequila | Skank | 1994
+Pescador de Ilusões | O Rappa | 1996
+Pra Ser Sincero | Engenheiros do Hawaii | 1990
+Fácil | Jota Quest | 1998
+Maluco Beleza | Raul Seixas | 1977
+Gita | Raul Seixas | 1974
+Metamorfose Ambulante | Raul Seixas | 1973
+Medo da Chuva | Raul Seixas | 1974
+Cowboy Fora da Lei | Raul Seixas | 1987
+Como Eu Quero | Kid Abelha | 1984
+Pintura Íntima | Kid Abelha | 1984
+Você Não Soube Me Amar | Blitz | 1982
+Menina Veneno | Ritchie | 1983
+Olhar 43 | RPM | 1985
+Rádio Pirata | RPM | 1985
+Louras Geladas | RPM | 1985
+Homem Primata | Titãs | 1986
+Flores | Titãs | 1989
+Inútil | Ultraje a Rigor | 1985
+Como uma Onda | Lulu Santos | 1983
+Tempos Modernos | Lulu Santos | 1982
+Certas Coisas | Lulu Santos | 1984
+Assim Caminha a Humanidade | Lulu Santos | 1994
+Pelados em Santos | Mamonas Assassinas | 1995
+Vira-Vira | Mamonas Assassinas | 1995
+Robocop Gay | Mamonas Assassinas | 1995
+# sertanejo
+Evidências | Chitãozinho & Xororó | 1990
+Fio de Cabelo | Chitãozinho & Xororó | 1982
+60 Dias Apaixonado | Chitãozinho & Xororó | 1979
+Página de Amigos | Chitãozinho & Xororó | 1995
+Nuvem de Lágrimas | Fafá de Belém ft. Chitãozinho & Xororó | 1989
+Sinônimos | Chitãozinho & Xororó ft. Zé Ramalho | 2004
+É o Amor | Zezé Di Camargo & Luciano | 1991
+Você Vai Ver | Zezé Di Camargo & Luciano | 1994
+Pão de Mel | Zezé Di Camargo & Luciano | 1997
+Dou a Vida por um Beijo | Zezé Di Camargo & Luciano | 1997
+Dois Corações e uma História | Zezé Di Camargo & Luciano | 1998
+Pense em Mim | Leandro & Leonardo | 1990
+Entre Tapas e Beijos | Leandro & Leonardo | 1989
+Desculpe, Mas Eu Vou Chorar | Leandro & Leonardo | 1990
+Temporal de Amor | Leandro & Leonardo | 1992
+Telefone Mudo | Trio Parada Dura | 1983
+Estrada da Vida | Milionário & José Rico | 1977
+O Menino da Porteira | Sérgio Reis | 1973
+Tristeza do Jeca | Tonico & Tinoco | 1947
+Chico Mineiro | Tonico & Tinoco | 1946
+Amigo Apaixonado | Victor & Leo | 2006
+Coração Sertanejo | Chitãozinho & Xororó | 1996
+# samba-e-pagode
+Vou Festejar | Beth Carvalho | 1978
+Coisinha do Pai | Beth Carvalho | 1979
+Trem das Onze | Demônios da Garoa | 1964
+Saudosa Maloca | Demônios da Garoa | 1955
+Não Deixe o Samba Morrer | Alcione | 1975
+O Show Tem Que Continuar | Fundo de Quintal | 1988
+Essa Tal Liberdade | Só Pra Contrariar | 1994
+Depois do Prazer | Só Pra Contrariar | 1997
+Sai da Minha Aba | Só Pra Contrariar | 1997
+Domingo | Só Pra Contrariar | 1993
+Inaraí | Katinguelê | 1996
+Temporal | Art Popular | 1996
+Mulheres | Martinho da Vila | 1995
+Malandragem Dá um Tempo | Bezerra da Silva | 1986
+Verdade | Zeca Pagodinho | 1996
+Brasil Pandeiro | Novos Baianos | 1972
+Conselho | Almir Guineto | 1986
+Eu e Você Sempre | Jorge Aragão | 2000
+Cigana | Raça Negra | 1992
+# axe-e-carnaval
+O Canto da Cidade | Daniela Mercury | 1992
+Swing da Cor | Daniela Mercury | 1991
+Milla | Netinho | 1996
+Arerê | Banda Eva | 1997
+Beleza Rara | Banda Eva | 1996
+Baianidade Nagô | Banda Mel | 1991
+We Are the World of Carnaval | Netinho | 1988
+Dança do Vampiro | Asa de Águia | 1996
+Bate Lata | Banda Beijo | 1998
+Na Boquinha da Garrafa | Companhia do Pagode | 1995
+Ilariê | Xuxa | 1988
+Tieta | Luiz Caldas | 1989
+Balancê | Gal Costa | 1979
+Mamãe Eu Quero | Jararaca | 1937
+Ô Abre Alas | Chiquinha Gonzaga | 1899
+Cidade Maravilhosa | Aurora Miranda | 1934
+Me Dá um Dinheiro Aí | Moacyr Franco | 1959
+Cabeleira do Zezé | Jorge Goulart | 1964
+Allah-la-ô | Carlos Galhardo | 1941
+Marcha do Remador | Emilinha Borba | 1964
+A Jardineira | Orlando Silva | 1938
+Bandeira Branca | Dalva de Oliveira | 1970
+Máscara Negra | Zé Keti | 1967
+Ta-hi | Carmen Miranda | 1930
+Aurora | Joel & Gaúcho | 1941
+Turma do Funil | Vocalistas Tropicais | 1956
+Saca-Rolha | Zé da Zilda & Zilda do Zé | 1954
+# anos-60
+Hey Jude | The Beatles | 1968
+Let It Be | The Beatles | 1970
+Yesterday | The Beatles | 1965
+Help! | The Beatles | 1965
+Here Comes the Sun | The Beatles | 1969
+Twist and Shout | The Beatles | 1963
+She Loves You | The Beatles | 1963
+Come Together | The Beatles | 1969
+Yellow Submarine | The Beatles | 1966
+Stand by Me | Ben E. King | 1961
+Oh, Pretty Woman | Roy Orbison | 1964
+Great Balls of Fire | Jerry Lee Lewis | 1957
+Johnny B. Goode | Chuck Berry | 1958
+Jailhouse Rock | Elvis Presley | 1957
+Suspicious Minds | Elvis Presley | 1969
+Hound Dog | Elvis Presley | 1956
+Blue Suede Shoes | Elvis Presley | 1956
+Can't Help Falling in Love | Elvis Presley | 1961
+La Bamba | Ritchie Valens | 1958
+Tutti Frutti | Little Richard | 1955
+My Girl | The Temptations | 1964
+California Dreamin' | The Mamas & the Papas | 1965
+Good Vibrations | The Beach Boys | 1966
+Surfin' U.S.A. | The Beach Boys | 1963
+I Get Around | The Beach Boys | 1964
+Barbara Ann | The Beach Boys | 1965
+Hit the Road Jack | Ray Charles | 1961
+Georgia on My Mind | Ray Charles | 1960
+What a Wonderful World | Louis Armstrong | 1967
+My Way | Frank Sinatra | 1969
+Proud Mary | Creedence Clearwater Revival | 1969
+Respect | Aretha Franklin | 1967
+# anos-70
+Dancing Queen | ABBA | 1976
+Mamma Mia | ABBA | 1975
+Waterloo | ABBA | 1974
+Gimme! Gimme! Gimme! | ABBA | 1979
+Fernando | ABBA | 1976
+Stayin' Alive | Bee Gees | 1977
+Night Fever | Bee Gees | 1977
+How Deep Is Your Love | Bee Gees | 1977
+More Than a Woman | Bee Gees | 1977
+I Will Survive | Gloria Gaynor | 1978
+Y.M.C.A. | Village People | 1978
+Macho Man | Village People | 1978
+In the Navy | Village People | 1979
+September | Earth, Wind & Fire | 1978
+Boogie Wonderland | Earth, Wind & Fire | 1979
+Hot Stuff | Donna Summer | 1979
+Last Dance | Donna Summer | 1978
+I Feel Love | Donna Summer | 1977
+Play That Funky Music | Wild Cherry | 1976
+That's the Way (I Like It) | KC and the Sunshine Band | 1975
+Rivers of Babylon | Boney M. | 1978
+Rock with You | Michael Jackson | 1979
+I Want You Back | The Jackson 5 | 1969
+Car Wash | Rose Royce | 1976
+Superstition | Stevie Wonder | 1972
+Crocodile Rock | Elton John | 1972
+Rocket Man | Elton John | 1972
+Piano Man | Billy Joel | 1973
+Imagine | John Lennon | 1971
+Disco Inferno | The Trammps | 1976
+Celebration | Kool & the Gang | 1980
+New York, New York | Frank Sinatra | 1980
+# anos-80
+Take On Me | a-ha | 1984
+Sweet Dreams (Are Made of This) | Eurythmics | 1983
+Africa | Toto | 1982
+Don't You (Forget About Me) | Simple Minds | 1985
+Livin' on a Prayer | Bon Jovi | 1986
+You Give Love a Bad Name | Bon Jovi | 1986
+Never Gonna Give You Up | Rick Astley | 1987
+Together Forever | Rick Astley | 1987
+The Final Countdown | Europe | 1986
+Wake Me Up Before You Go-Go | Wham! | 1984
+Careless Whisper | George Michael | 1984
+Eye of the Tiger | Survivor | 1982
+Jump | Van Halen | 1983
+Footloose | Kenny Loggins | 1984
+Purple Rain | Prince | 1984
+Tainted Love | Soft Cell | 1981
+Blue Monday | New Order | 1983
+Ghostbusters | Ray Parker Jr. | 1984
+Karma Chameleon | Culture Club | 1983
+Down Under | Men at Work | 1981
+Heaven Is a Place on Earth | Belinda Carlisle | 1987
+The Power of Love | Huey Lewis and the News | 1985
+Another Day in Paradise | Phil Collins | 1989
+In the Air Tonight | Phil Collins | 1981
+Hello | Lionel Richie | 1983
+All Night Long | Lionel Richie | 1983
+Forever Young | Alphaville | 1984
+The Look | Roxette | 1988
+Walk of Life | Dire Straits | 1985
+Money for Nothing | Dire Straits | 1985
+Holding Out for a Hero | Bonnie Tyler | 1984
+Total Eclipse of the Heart | Bonnie Tyler | 1983
+Relax | Frankie Goes to Hollywood | 1983
+Self Control | Laura Branigan | 1984
+Message in a Bottle | The Police | 1979
+Roxanne | The Police | 1978
+Just Can't Get Enough | Depeche Mode | 1981
+It's Raining Men | The Weather Girls | 1982
+Dancing in the Dark | Bruce Springsteen | 1984
+Born in the U.S.A. | Bruce Springsteen | 1984
+# anos-90
+Wannabe | Spice Girls | 1996
+I Want It That Way | Backstreet Boys | 1999
+Everybody (Backstreet's Back) | Backstreet Boys | 1997
+As Long as You Love Me | Backstreet Boys | 1997
+...Baby One More Time | Britney Spears | 1998
+Wonderwall | Oasis | 1995
+Don't Look Back in Anger | Oasis | 1995
+What Is Love | Haddaway | 1993
+Rhythm Is a Dancer | SNAP! | 1992
+Macarena | Los del Río | 1993
+Barbie Girl | Aqua | 1997
+Zombie | The Cranberries | 1994
+Linger | The Cranberries | 1993
+Torn | Natalie Imbruglia | 1997
+All That She Wants | Ace of Base | 1992
+The Sign | Ace of Base | 1993
+Smooth | Santana ft. Rob Thomas | 1999
+Creep | Radiohead | 1992
+Song 2 | Blur | 1997
+Bitter Sweet Symphony | The Verve | 1997
+Basket Case | Green Day | 1994
+When I Come Around | Green Day | 1994
+Two Princes | Spin Doctors | 1991
+What's Up? | 4 Non Blondes | 1992
+I'll Be There for You | The Rembrandts | 1995
+Killing Me Softly | Fugees | 1996
+Tubthumping | Chumbawamba | 1997
+Blue (Da Ba Dee) | Eiffel 65 | 1998
+Mr. Vain | Culture Beat | 1993
+Be My Lover | La Bouche | 1995
+Freed from Desire | Gala | 1996
+Another Night | Real McCoy | 1993
+Scatman | Scatman John | 1994
+I Don't Want to Miss a Thing | Aerosmith | 1998
+Crazy | Aerosmith | 1993
+Always | Bon Jovi | 1994
+Gangsta's Paradise | Coolio ft. L.V. | 1995
+Tears in Heaven | Eric Clapton | 1992
+More Than Words | Extreme | 1990
+Around the World | Daft Punk | 1997
+# anos-2000
+It's My Life | Bon Jovi | 2000
+Beautiful Day | U2 | 2000
+Oops!... I Did It Again | Britney Spears | 2000
+One More Time | Daft Punk | 2000
+Where Is the Love? | The Black Eyed Peas | 2003
+The Reason | Hoobastank | 2003
+Rock DJ | Robbie Williams | 2000
+Feel | Robbie Williams | 2002
+I'm Outta Love | Anastacia | 2000
+Freestyler | Bomfunk MC's | 1999
+Say My Name | Destiny's Child | 1999
+Survivor | Destiny's Child | 2001
+With Arms Wide Open | Creed | 1999
+One Last Breath | Creed | 2001
+Jenny from the Block | Jennifer Lopez | 2002
+Let's Get Loud | Jennifer Lopez | 1999
+It Wasn't Me | Shaggy | 2000
+Crawling | Linkin Park | 2000
+Last Resort | Papa Roach | 2000
+Rollin' | Limp Bizkit | 2000
+The Tide Is High | Atomic Kitten | 2002
+Genie in a Bottle | Christina Aguilera | 1999
+Velha Infância | Tribalistas | 2002
+Já Sei Namorar | Tribalistas | 2002
+Epitáfio | Titãs | 2001
+Enquanto Houver Sol | Titãs | 2003
+Vou Deixar | Skank | 2003
+Só Hoje | Jota Quest | 2002
+Dias Melhores | Jota Quest | 2000
+Encontrar Alguém | Jota Quest | 1996
+Na Moral | Jota Quest | 2002
+Equalize | Pitty | 2003
+Natasha | Capital Inicial | 2000
+Primeiros Erros | Capital Inicial | 2000
+Sorte Grande | Ivete Sangalo | 2003
+Fico Assim Sem Você | Claudinho & Buchecha | 2002
+Só Love | Claudinho & Buchecha | 1998
+Conquista | Claudinho & Buchecha | 1996
+Deixa a Vida Me Levar | Zeca Pagodinho | 2002
+Amor I Love You | Marisa Monte | 2000
+Ainda Bem | Marisa Monte | 2011
+Esperando na Janela | Gilberto Gil | 2000
+Sozinho | Caetano Veloso | 1998
+Borboletas | Victor & Leo | 2008
+Dormi na Praça | Bruno & Marrone | 2001
+Ai Se Eu Te Pego | Michel Teló | 2011
+É Preciso Saber Viver | Titãs | 1998
