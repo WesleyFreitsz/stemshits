@@ -1,0 +1,29 @@
+.footer {
+  display: grid;
+  grid-template-columns: minmax(0, 72ch) auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  padding: 32px var(--gutter) 40px;
+  background: #0a0604;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.lead {
+  margin-bottom: 6px;
+  color: var(--cream);
+  font-weight: 600;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 1000px) {
+  .footer {
+    grid-template-columns: 1fr;
+  }
+}

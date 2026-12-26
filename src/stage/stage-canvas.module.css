@@ -1,0 +1,17 @@
+.host {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--gel) 14%, var(--night)) center 62% / cover;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms var(--ease);
+}
+
+.canvas[data-ready] {
+  opacity: 1;
+}
