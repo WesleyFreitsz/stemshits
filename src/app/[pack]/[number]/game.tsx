@@ -18,6 +18,7 @@ interface GameProps {
   number: number;
   total: number;
   layers: readonly string[];
+  order: readonly number[];
   sources: readonly string[];
 }
 
@@ -37,7 +38,7 @@ function PlayIcon({ shape }: { shape: keyof typeof icons }) {
   );
 }
 
-export function Game({ pack, number, total, layers, sources }: GameProps) {
+export function Game({ pack, number, total, layers, order, sources }: GameProps) {
   const { progress, save } = useProgress();
   const key = roundKey(pack.slug, number);
   const round = roundOf(progress, key);
@@ -50,7 +51,7 @@ export function Game({ pack, number, total, layers, sources }: GameProps) {
   const instruments = useMemo(() => castOf(layers), [layers]);
   const stage = useRef<Stage>(null);
   const moveBand = useCallback((levels: number[]) => stage.current?.levels(levels), []);
-  const { status, playing, toggle, retry } = usePlayer(sources, instruments, layer, moveBand);
+  const { status, playing, toggle, retry } = usePlayer(sources, order, instruments, layer, moveBand);
 
   const [query, setQuery] = useState('');
   const [failed, setFailed] = useState(false);

@@ -9,11 +9,13 @@ type Status = 'loading' | 'ready' | 'error';
 
 export function usePlayer(
   sources: readonly string[],
+  order: readonly number[],
   instruments: InstrumentKind[],
   layer: number,
   onLevels: (levels: number[]) => void,
 ) {
   const files = sources.join(' ');
+  const parts = order.join(' ');
   const player = useRef<LayeredPlayer | MidiPlayer | null>(null);
   const initialLayer = useRef(layer);
   const [status, setStatus] = useState<Status>('loading');
@@ -23,7 +25,7 @@ export function usePlayer(
   useEffect(() => {
     const abort = new AbortController();
     const urls = files.split(' ');
-    const current = urls.length > 1 ? new LayeredPlayer() : new MidiPlayer();
+    const current = urls.length > 1 ? new LayeredPlayer() : new MidiPlayer(parts.split(' ').map(Number));
     player.current = current;
     current
       .load(urls, abort.signal)
@@ -42,7 +44,7 @@ export function usePlayer(
       abort.abort();
       current.dispose();
     };
-  }, [files, attempt]);
+  }, [files, parts, attempt]);
 
   useEffect(() => {
     initialLayer.current = layer;

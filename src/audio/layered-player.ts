@@ -21,8 +21,10 @@ export class LayeredPlayer {
   async load(urls: string[], signal: AbortSignal): Promise<void> {
     const buffers = await Promise.all(urls.map((url) => this.fetchBuffer(url, signal)));
     signal.throwIfAborted();
-    const loopEnd = Math.min(...buffers.map((buffer) => buffer.duration));
-    const sources = buffers.map((buffer) => {
+    const length = Math.min(...buffers.map((buffer) => buffer.duration));
+    // Em algumas músicas só a última mixagem, a da voz, traz uma entrada a mais no começo.
+    const leadIn = Math.max(0, buffers[buffers.length - 1].duration - buffers[buffers.length - 2].duration);
+    const sources = buffers.map((buffer, index) => {
       const gain = this.context.createGain();
       gain.gain.value = 0;
       gain.connect(this.analyser);
@@ -30,13 +32,14 @@ export class LayeredPlayer {
       const source = this.context.createBufferSource();
       source.buffer = buffer;
       source.loop = true;
-      source.loopEnd = loopEnd;
+      source.loopStart = index === buffers.length - 1 ? leadIn : 0;
+      source.loopEnd = source.loopStart + length;
       source.connect(gain);
       return source;
     });
     await this.context.suspend();
     const startAt = this.context.currentTime;
-    sources.forEach((source) => source.start(startAt));
+    sources.forEach((source) => source.start(startAt, source.loopStart));
     this.started = true;
   }
 

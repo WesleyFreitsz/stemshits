@@ -1,10 +1,12 @@
 import type { Answer } from '../game/progress.ts';
 
 type Layers = [string, string, string, string, string];
+type Order = readonly [number, number, number, number, number];
 type Entry = [title: string, artist: string, year: number, third: string, fourth: string];
 
 interface Song extends Answer {
   layers: Layers;
+  order: Order;
 }
 
 export interface Pack {
@@ -15,20 +17,32 @@ export interface Pack {
   songs: readonly Song[];
 }
 
+const FIXED: Order = [0, 1, 2, 3, 4];
+const SHUFFLES: readonly Order[] = [FIXED, [0, 1, 3, 2, 4], [0, 2, 1, 3, 4], [0, 2, 3, 1, 4], [0, 3, 1, 2, 4], [0, 3, 2, 1, 4]];
+
+export function shuffle(seed: string): Order {
+  let hash = 2166136261;
+  for (const letter of seed) hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619) >>> 0;
+  return SHUFFLES[(hash >>> 8) % SHUFFLES.length];
+}
+
+function namesInOrder(names: Layers, order: Order): Layers {
+  let copies = 0;
+  return order.map((part) => names[part].replace(/ [12]$/, () => ` ${++copies}`)) as Layers;
+}
+
 const arranged = (slug: string, name: string, gel: number, entries: Entry[]): Pack => ({
   slug,
   name,
   gel,
   set: entries.filter((entry) => entry.some((text) => /Guitarra|Violão/.test(String(text)))).length > entries.length / 2 ? 'guitarra' : 'teclado',
-  songs: entries.map(([title, artist, year, third, fourth]) => ({
-    title,
-    artist,
-    year,
-    layers: ['Bateria', 'Baixo', third, fourth, 'Melodia da voz'],
-  })),
+  songs: entries.map(([title, artist, year, third, fourth]) => {
+    const order = shuffle(`${title} ${artist}`);
+    return { title, artist, year, order, layers: namesInOrder(['Bateria', 'Baixo', third, fourth, 'Melodia da voz'], order) };
+  }),
 });
 
-const recorded = (title: string, artist: string, year: number, layers: Layers): Song => ({ title, artist, year, layers });
+const recorded = (title: string, artist: string, year: number, layers: Layers): Song => ({ title, artist, year, layers, order: FIXED });
 
 export const packs: readonly Pack[] = [
   {

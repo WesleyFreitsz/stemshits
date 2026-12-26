@@ -11,8 +11,13 @@ const FADE = 0.88;
 
 export class MidiPlayer {
   private readonly context = new AudioContext({ latencyHint: 'playback' });
+  private readonly channels: number[][];
   private readonly hits = LAYER_CHANNELS.map(() => 0);
   private synth: WorkletSynthesizer | null = null;
+
+  constructor(order: readonly number[]) {
+    this.channels = order.map((part) => LAYER_CHANNELS[part]);
+  }
 
   async load([url]: string[], signal: AbortSignal): Promise<void> {
     const [song] = await Promise.all([
@@ -31,7 +36,7 @@ export class MidiPlayer {
     await synth.isReady;
     signal.throwIfAborted();
     synth.eventHandler.addEvent('noteOn', 'stage', ({ channel }) => {
-      const layer = LAYER_CHANNELS.findIndex((channels) => channels.includes(channel));
+      const layer = this.channels.findIndex((channels) => channels.includes(channel));
       if (layer >= 0) this.hits[layer] = 1;
     });
     this.synth = synth;
@@ -43,7 +48,7 @@ export class MidiPlayer {
   }
 
   select(layer: number): void {
-    LAYER_CHANNELS.forEach((channels, index) => {
+    this.channels.forEach((channels, index) => {
       for (const channel of channels) this.synth?.midiChannels[channel].setSystemParameter('isMuted', index >= layer);
     });
   }

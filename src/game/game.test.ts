@@ -31,6 +31,20 @@ test('toda música tem o seu som e todo timbre usado existe', () => {
   }
 });
 
+test('a bateria abre, a melodia fecha e o meio muda de música para música', () => {
+  const arranged = packs.filter(({ set }) => set !== 'multipista').flatMap(({ songs }) => songs);
+  const second = new Map<string, number>();
+  for (const song of arranged) {
+    assert.deepEqual([...song.order].sort(), [0, 1, 2, 3, 4]);
+    assert.equal(song.layers[0], 'Bateria');
+    assert.equal(song.layers[4], 'Melodia da voz');
+    assert.equal(song.layers[song.order.indexOf(1)], 'Baixo', labelOf(song));
+    second.set(song.order.slice(1, 4).join(), (second.get(song.order.slice(1, 4).join()) ?? 0) + 1);
+  }
+  assert.equal(second.size, 6);
+  for (const count of second.values()) assert.ok(count > arranged.length / 12, `${count} de ${arranged.length}`);
+});
+
 test('acertar na bateria vale 5 e cada erro ou pulo tira um ponto e libera uma camada', () => {
   assert.equal(points(applyGuess(newRound, 'x', { correct: true, answer })), 5);
   const afterSkip = applyGuess(newRound, null, wrong);

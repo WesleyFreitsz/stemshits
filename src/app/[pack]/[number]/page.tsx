@@ -35,6 +35,7 @@ export default async function SongPage({ params }: Props) {
       number={number}
       total={pack.songs.length}
       layers={song.layers}
+      order={song.order}
       sources={sources}
     />
   );
