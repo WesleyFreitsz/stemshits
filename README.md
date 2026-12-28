@@ -4,6 +4,19 @@ Jogo de adivinhar música pelos instrumentos. São 383 músicas sem nome, em 13 
 
 O progresso fica salvo no navegador. Não tem cadastro.
 
+## Modo online
+
+O modo online permite criar uma sala com convite, escolher o pacote e a quantidade de músicas por votação, e disputar pontos faixa a faixa com áudio real e autocomplete. Cada jogador personaliza nome e bonequinho 3D com cabelo, chapéu/fone de estúdio, óculos, barba e acessório.
+
+Em desenvolvimento local, as salas ficam em memória automaticamente (sem precisar configurar banco). Em deploy com múltiplas instâncias, configure Redis REST da Upstash:
+
+```env
+UPSTASH_REDIS_REST_URL=https://...
+UPSTASH_REDIS_REST_TOKEN=...
+```
+
+Salas expiram depois de oito horas.
+
 Projeto de portfólio, sem fins comerciais.
 
 ## De onde vem o som
