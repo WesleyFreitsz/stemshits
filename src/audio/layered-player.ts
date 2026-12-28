@@ -18,10 +18,11 @@ export class LayeredPlayer {
     this.spectrum = new Uint8Array(this.analyser.frequencyBinCount);
   }
 
-  async load(urls: string[], signal: AbortSignal): Promise<void> {
+  async load(urls: string[], signal: AbortSignal, offsetSeconds = 0): Promise<void> {
     const buffers = await Promise.all(urls.map((url) => this.fetchBuffer(url, signal)));
     signal.throwIfAborted();
     const length = Math.min(...buffers.map((buffer) => buffer.duration));
+    const offset = length > 0 && offsetSeconds > 0 ? offsetSeconds % length : 0;
     // Em algumas músicas só a última mixagem, a da voz, traz uma entrada a mais no começo.
     const leadIn = Math.max(0, buffers[buffers.length - 1].duration - buffers[buffers.length - 2].duration);
     const sources = buffers.map((buffer, index) => {
@@ -39,8 +40,12 @@ export class LayeredPlayer {
     });
     await this.context.suspend();
     const startAt = this.context.currentTime;
-    sources.forEach((source) => source.start(startAt, source.loopStart));
+    sources.forEach((source) => source.start(startAt, source.loopStart + offset));
     this.started = true;
+  }
+
+  seek(): void {
+    // Sincronismo do multipista é aplicado no início do buffer em load().
   }
 
   select(layer: number): void {

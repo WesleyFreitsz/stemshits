@@ -7,6 +7,7 @@ export type RoomStatus = 'lobby' | 'playing' | 'finished';
 export type ActionKind = 'join' | 'guess' | 'skip' | 'correct' | 'exhausted' | 'start' | 'rematch';
 export type TieBreaker = 'score' | 'wins' | 'speed' | 'layer' | 'tie';
 export type RematchMode = 'lobby' | 'same-pack';
+export type PlayerMood = 'idle' | 'celebrate' | 'sad' | 'confused';
 
 export interface OnlineAction {
   id: string;
@@ -17,6 +18,8 @@ export interface OnlineAction {
   points?: number;
   basePoints?: number;
   speedBonus?: number;
+  streakBonus?: number;
+  streak?: number;
   elapsedMs?: number;
   at: number;
 }
@@ -38,6 +41,8 @@ export interface RoundResolution {
   points: number;
   basePoints: number;
   speedBonus: number;
+  streakBonus: number;
+  streak: number;
   at: number;
   until: number;
 }
@@ -52,6 +57,7 @@ export interface RoundRecord {
   points: number;
   basePoints: number;
   speedBonus: number;
+  streakBonus: number;
   layer: number;
 }
 
@@ -88,10 +94,15 @@ export interface PublicPlayer {
   joinedAt: number;
   score: number;
   speedBonus: number;
+  streak: number;
+  bestStreak: number;
+  streakBonus: number;
   wins: number;
   bestSolveMs: number | null;
   avgSolveMs: number | null;
   avgLayer: number | null;
+  mood: PlayerMood;
+  moodAt: number;
   vote: string | null;
   countVote: number | null;
   roundAttempts: number;
@@ -120,6 +131,8 @@ export interface PublicRound {
     points: number;
     basePoints: number;
     speedBonus: number;
+    streakBonus: number;
+    streak: number;
     until: number;
   } | null;
 }
@@ -136,10 +149,12 @@ export interface PublicSummary {
   mostHits: { playerId: string; name: string; wins: number } | null;
   bestEar: { playerId: string; name: string; avgLayer: number } | null;
   fastestAverage: { playerId: string; name: string; avgMs: number } | null;
+  bestStreak: { playerId: string; name: string; streak: number } | null;
 }
 
 export interface PublicRoom {
   code: string;
+  serverNow: number;
   status: RoomStatus;
   hostId: string;
   players: PublicPlayer[];
@@ -175,6 +190,8 @@ export const ROUND_COUNTS = [3, 5, 8, 10, 15, 20] as const;
 export const POINTS_PER_LAYER = 100;
 export const MAX_SPEED_BONUS = 150;
 export const SPEED_DECAY_PER_SECOND = 5;
+export const STREAK_STEP_BONUS = 50;
+export const MAX_STREAK_BONUS = 200;
 
 const roomKey = (code: string) => `stemshits:room:${code}`;
 const newPlayerId = () => `p_${randomBytes(6).toString('hex')}`;
@@ -186,16 +203,48 @@ const hasRedis = () => Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env
 
 export const storageMode = (): 'redis' | 'memory' => (hasRedis() ? 'redis' : 'memory');
 
-export function calculateScore(attempt: number, elapsedMs: number): {
+export function calculateStreakBonus(streak: number): number {
+  if (streak < 2) return 0;
+  return Math.min(MAX_STREAK_BONUS, (streak - 1) * STREAK_STEP_BONUS);
+}
+
+export function calculateScore(attempt: number, elapsedMs: number, streak = 1): {
   basePoints: number;
   speedBonus: number;
+  streakBonus: number;
   total: number;
 } {
   const clampedAttempt = Math.max(1, Math.min(LAYER_COUNT, attempt));
   const basePoints = (LAYER_COUNT + 1 - clampedAttempt) * POINTS_PER_LAYER;
   const seconds = Math.max(0, elapsedMs) / 1000;
   const speedBonus = Math.round(Math.max(0, MAX_SPEED_BONUS - seconds * SPEED_DECAY_PER_SECOND));
-  return { basePoints, speedBonus, total: basePoints + speedBonus };
+  const streakBonus = calculateStreakBonus(streak);
+  return { basePoints, speedBonus, streakBonus, total: basePoints + speedBonus + streakBonus };
+}
+
+function streaksFor(history: RoundRecord[], playerId: string): { current: number; best: number } {
+  let current = 0;
+  let best = 0;
+  for (const record of history) {
+    if (record.reason === 'solved' && record.winnerId === playerId) {
+      current += 1;
+      if (current > best) best = current;
+    } else {
+      current = 0;
+    }
+  }
+  return { current, best };
+}
+
+function moodFor(actions: OnlineAction[], playerId: string): { mood: PlayerMood; moodAt: number } {
+  for (let idx = actions.length - 1; idx >= 0; idx -= 1) {
+    const action = actions[idx];
+    if (action.playerId !== playerId) continue;
+    if (action.kind === 'correct') return { mood: 'celebrate', moodAt: action.at };
+    if (action.kind === 'guess' || action.kind === 'exhausted') return { mood: 'sad', moodAt: action.at };
+    if (action.kind === 'skip') return { mood: 'confused', moodAt: action.at };
+  }
+  return { mood: 'idle', moodAt: 0 };
 }
 
 // shortcut: fallback em memória só serve para dev/instância única; produção multi-instância usa Upstash Redis.
@@ -328,6 +377,8 @@ function advanceIfDue(room: StoredRoom, now = Date.now()): boolean {
       points: 0,
       basePoints: 0,
       speedBonus: 0,
+      streakBonus: 0,
+      streak: 0,
       at: now,
       until: now + ROUND_REVEAL_MS,
     };
@@ -341,6 +392,7 @@ function advanceIfDue(room: StoredRoom, now = Date.now()): boolean {
       points: 0,
       basePoints: 0,
       speedBonus: 0,
+      streakBonus: 0,
       layer: LAYER_COUNT,
     });
     pushAction(room, {
@@ -512,6 +564,11 @@ function buildSummary(room: StoredRoom, sortedPlayers: PublicPlayer[]): PublicSu
     ? { playerId: fastestAvgPlayer.id, name: fastestAvgPlayer.name, avgMs: fastestAvgPlayer.avgSolveMs }
     : null;
 
+  const bestStreakPlayer = sortedPlayers.filter((p) => p.bestStreak > 0).toSorted((a, b) => b.bestStreak - a.bestStreak || b.score - a.score)[0] ?? null;
+  const bestStreak = bestStreakPlayer
+    ? { playerId: bestStreakPlayer.id, name: bestStreakPlayer.name, streak: bestStreakPlayer.bestStreak }
+    : null;
+
   return {
     packSlug,
     packName,
@@ -524,6 +581,7 @@ function buildSummary(room: StoredRoom, sortedPlayers: PublicPlayer[]): PublicSu
     mostHits,
     bestEar,
     fastestAverage,
+    bestStreak,
   };
 }
 
@@ -717,7 +775,8 @@ export async function submitGuess(
     if (correct) {
       const now = Date.now();
       const elapsedMs = Math.max(0, now - (live.roundStartedAt || now));
-      const { basePoints, speedBonus, total } = calculateScore(attempts.length, elapsedMs);
+      const nextStreak = streaksFor(live.history, id).current + 1;
+      const { basePoints, speedBonus, streakBonus, total } = calculateScore(attempts.length, elapsedMs, nextStreak);
       const answer = answerOf(current.pack, current.number);
       live.scores[id] = (live.scores[id] ?? 0) + total;
       live.resolved = {
@@ -728,6 +787,8 @@ export async function submitGuess(
         points: total,
         basePoints,
         speedBonus,
+        streakBonus,
+        streak: nextStreak,
         at: now,
         until: now + ROUND_REVEAL_MS,
       };
@@ -741,16 +802,22 @@ export async function submitGuess(
         points: total,
         basePoints,
         speedBonus,
+        streakBonus,
         layer: attempts.length,
       });
       pushAction(live, {
         playerId: id,
         name: player.name,
         kind: 'correct',
-        text: `acertou em ${formatSecondsShort(elapsedMs)}!`,
+        text:
+          nextStreak >= 2
+            ? `acertou em ${formatSecondsShort(elapsedMs)} (${nextStreak} seguidas)!`
+            : `acertou em ${formatSecondsShort(elapsedMs)}!`,
         points: total,
         basePoints,
         speedBonus,
+        streakBonus,
+        streak: nextStreak,
         elapsedMs,
       });
       return { result: { playerId: id, correct: true, answer } };
@@ -771,6 +838,8 @@ export async function submitGuess(
           points: 0,
           basePoints: 0,
           speedBonus: 0,
+          streakBonus: 0,
+          streak: 0,
           at: now,
           until: now + ROUND_REVEAL_MS,
         };
@@ -784,6 +853,7 @@ export async function submitGuess(
           points: 0,
           basePoints: 0,
           speedBonus: 0,
+          streakBonus: 0,
           layer: LAYER_COUNT,
         });
         return { result: { playerId: id, correct: false, answer } };
@@ -828,6 +898,8 @@ export async function skipLayer(rawCode: string, token: string | null | undefine
           points: 0,
           basePoints: 0,
           speedBonus: 0,
+          streakBonus: 0,
+          streak: 0,
           at: now,
           until: now + ROUND_REVEAL_MS,
         };
@@ -841,6 +913,7 @@ export async function skipLayer(rawCode: string, token: string | null | undefine
           points: 0,
           basePoints: 0,
           speedBonus: 0,
+          streakBonus: 0,
           layer: LAYER_COUNT,
         });
       }
@@ -926,6 +999,8 @@ export function toPublicRoom(room: StoredRoom, viewerId: string | null): PublicR
             points: room.resolved.points,
             basePoints: room.resolved.basePoints,
             speedBonus: room.resolved.speedBonus,
+            streakBonus: room.resolved.streakBonus ?? 0,
+            streak: room.resolved.streak ?? 0,
             until: room.resolved.until,
           }
         : null,
@@ -937,6 +1012,9 @@ export function toPublicRoom(room: StoredRoom, viewerId: string | null): PublicR
       const winsList = history.filter((entry) => entry.reason === 'solved' && entry.winnerId === player.id);
       const wins = winsList.length;
       const speedBonus = winsList.reduce((sum, entry) => sum + entry.speedBonus, 0);
+      const streakBonus = winsList.reduce((sum, entry) => sum + (entry.streakBonus ?? 0), 0);
+      const { current: streak, best: bestStreak } = streaksFor(history, player.id);
+      const { mood, moodAt } = moodFor(room.actions, player.id);
       const bestSolveMs = wins > 0 ? Math.min(...winsList.map((entry) => entry.elapsedMs)) : null;
       const avgSolveMs = wins > 0 ? Math.round(winsList.reduce((sum, entry) => sum + entry.elapsedMs, 0) / wins) : null;
       const avgLayer = wins > 0 ? Number((winsList.reduce((sum, entry) => sum + entry.layer, 0) / wins).toFixed(1)) : null;
@@ -948,10 +1026,15 @@ export function toPublicRoom(room: StoredRoom, viewerId: string | null): PublicR
         joinedAt: player.joinedAt,
         score: room.scores[player.id] ?? 0,
         speedBonus,
+        streak,
+        bestStreak,
+        streakBonus,
         wins,
         bestSolveMs,
         avgSolveMs,
         avgLayer,
+        mood,
+        moodAt,
         vote: room.settings.votes[player.id] ?? null,
         countVote: room.settings.countVotes[player.id] ?? null,
         roundAttempts: room.status === 'playing' ? roundAttemptsOf(room, player.id).length : 0,
@@ -964,6 +1047,7 @@ export function toPublicRoom(room: StoredRoom, viewerId: string | null): PublicR
 
   return {
     code: room.code,
+    serverNow: Date.now(),
     status: room.status,
     hostId: room.host,
     players,

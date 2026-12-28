@@ -845,7 +845,98 @@ button:disabled {
   color: var(--brass);
 }
 
+.online-stage-section {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 12px;
+}
+
+.online-stage-wrap {
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #0b0705;
+  box-shadow: inset 0 0 0 1px rgb(217 176 99 / 35%);
+}
+
+.online-stage-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.online-stage-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.online-stage-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.online-stage-tag {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  transform: translate(-50%, 4px);
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: rgb(11 7 5 / 78%);
+  color: var(--cream);
+  font-size: 0.78rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.online-stage-tag.is-you {
+  box-shadow: inset 0 0 0 1px var(--brass);
+}
+
+.online-stage-tag small {
+  color: var(--muted);
+}
+
+.online-stage-badge {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 150px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: #1a120f;
+  font-weight: 700;
+}
+
+.online-stage-tag[data-mood='celebrate'] .online-stage-badge {
+  background: #96eab3;
+}
+
+.online-stage-tag[data-mood='sad'] .online-stage-badge {
+  background: #f0a39a;
+}
+
+.online-stage-tag[data-mood='confused'] .online-stage-badge {
+  background: #f1d68a;
+}
+
+.online-feed-panel {
+  align-content: start;
+}
+
+.online-options button.is-active {
+  background: rgb(217 176 99 / 28%);
+}
 @media (max-width: 860px) {
+  .online-stage-section {
+    grid-template-columns: 1fr;
+  }
+
   .online-lobby-grid {
     grid-template-columns: 1fr;
   }

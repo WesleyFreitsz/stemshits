@@ -556,25 +556,63 @@ export function buildAvatar(look: AvatarLook): THREE.Group {
   return root;
 }
 
-export function animateAvatar(root: THREE.Group, time: number, celebrate = false) {
+export type AvatarMood = 'idle' | 'celebrate' | 'sad' | 'confused';
+
+export function animateAvatar(root: THREE.Group, time: number, mood: AvatarMood | boolean = 'idle') {
   const rig = root.userData.rig as AvatarRig | undefined;
   if (!rig) return;
+  const mode: AvatarMood = typeof mood === 'boolean' ? (mood ? 'celebrate' : 'idle') : mood;
 
-  const beat = celebrate ? time * 7.2 : time * 2.1;
-  const bounce = celebrate ? Math.abs(Math.sin(beat)) * 0.12 : Math.sin(beat) * 0.028;
-  rig.body.position.y = bounce;
-  rig.body.rotation.y = Math.sin(time * 0.65) * 0.055;
-  rig.head.rotation.z = Math.sin(time * 1.1) * 0.04;
-  rig.head.rotation.x = Math.sin(beat * 0.5) * 0.025;
-  rig.armLeft.rotation.z = (celebrate ? -0.5 : 0.06) + Math.sin(beat) * 0.055;
-  rig.armRight.rotation.z = (celebrate ? 0.5 : -0.06) - Math.sin(beat) * 0.055;
+  if (mode === 'celebrate') {
+    const beat = time * 8.2;
+    rig.body.position.y = Math.abs(Math.sin(beat)) * 0.16;
+    rig.body.position.x = 0;
+    rig.body.rotation.y = Math.sin(time * 3.4) * 0.18;
+    rig.body.rotation.x = Math.sin(beat) * 0.05;
+    rig.head.rotation.z = Math.sin(beat * 0.5) * 0.12;
+    rig.head.rotation.x = -0.1 + Math.sin(beat) * 0.08;
+    rig.armLeft.rotation.z = -2.45 + Math.sin(beat) * 0.28;
+    rig.armRight.rotation.z = 2.45 - Math.sin(beat) * 0.28;
+  } else if (mode === 'sad') {
+    const slow = time * 2.2;
+    rig.body.position.y = -0.03 + Math.sin(slow) * 0.01;
+    rig.body.position.x = 0;
+    rig.body.rotation.y = Math.sin(time * 2.4) * 0.04;
+    rig.body.rotation.x = 0.11;
+    rig.head.rotation.z = Math.sin(slow * 1.4) * 0.14;
+    rig.head.rotation.x = 0.24 + Math.sin(slow) * 0.03;
+    rig.armLeft.rotation.z = 0.2 + Math.sin(slow) * 0.03;
+    rig.armRight.rotation.z = -0.2 - Math.sin(slow) * 0.03;
+  } else if (mode === 'confused') {
+    const sway = time * 2.6;
+    rig.body.position.y = Math.sin(sway) * 0.022;
+    rig.body.position.x = 0;
+    rig.body.rotation.y = Math.sin(time * 1.4) * 0.2;
+    rig.body.rotation.x = -0.02;
+    rig.head.rotation.z = 0.24 + Math.sin(sway) * 0.08;
+    rig.head.rotation.x = -0.04;
+    rig.armLeft.rotation.z = 0.12;
+    rig.armRight.rotation.z = 1.65 + Math.sin(sway * 1.6) * 0.14;
+  } else {
+    const beat = time * 2.1;
+    rig.body.position.y = Math.sin(beat) * 0.028;
+    rig.body.position.x = 0;
+    rig.body.rotation.y = Math.sin(time * 0.65) * 0.055;
+    rig.body.rotation.x = 0;
+    rig.head.rotation.z = Math.sin(time * 1.1) * 0.04;
+    rig.head.rotation.x = Math.sin(beat * 0.5) * 0.025;
+    rig.armLeft.rotation.z = 0.06 + Math.sin(beat) * 0.055;
+    rig.armRight.rotation.z = -0.06 - Math.sin(beat) * 0.055;
+  }
 
   if (time >= rig.nextBlink) {
     rig.blinking = 0.14;
     rig.nextBlink = time + 2.8 + (Math.sin(time * 13.7) * 0.5 + 0.5) * 2.4;
   }
   const blinkElapsed = rig.nextBlink - 2.8 - time;
-  if (blinkElapsed < 0 && rig.blinking > 0) {
+  if (mode === 'sad') {
+    rig.eyes.scale.y = 0.52;
+  } else if (blinkElapsed < 0 && rig.blinking > 0) {
     rig.eyes.scale.y = Math.max(0.12, 1 - Math.sin(Math.min(1, (-blinkElapsed) / 0.14) * Math.PI) * 0.9);
   } else {
     rig.eyes.scale.y = 1;

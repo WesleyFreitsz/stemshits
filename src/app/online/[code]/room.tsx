@@ -7,6 +7,7 @@ import { LAYER_COUNT } from '../../../game/progress';
 import { searchSongs } from '../../../game/search';
 import type { PackOption, PublicPlayer, PublicRoom, PublicRound, PublicSummary } from '../../../server/online';
 import { castOf, gelOf } from '../../../stage/cast';
+import { OnlineStage, type StagePlayer } from '../../../stage/online-stage';
 import { AvatarPortrait, AvatarPreview } from '../../../stage/avatar-preview';
 import { usePlayer } from '../../[pack]/[number]/use-player';
 import { AvatarEditor } from '../avatar-editor';
@@ -125,28 +126,31 @@ function RoundAudio({
   onGuess,
   onSkip,
   guessError,
+  serverOffsetMs,
 }: {
   round: PublicRound;
   busy: boolean;
   onGuess: (label: string) => void;
   onSkip: () => void;
   guessError: string;
+  serverOffsetMs: number;
 }) {
   const [chosenLayer, setChosenLayer] = useState<number | null>(null);
   const [query, setQuery] = useState('');
   const [elapsedMs, setElapsedMs] = useState(0);
+  const [activeOption, setActiveOption] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (round.resolved) return;
-    const tick = () => setElapsedMs(Math.max(0, Date.now() - round.startedAt));
+    const tick = () => setElapsedMs(Math.max(0, Date.now() + serverOffsetMs - round.startedAt));
     const initial = window.setTimeout(tick, 0);
     const timer = window.setInterval(tick, 100);
     return () => {
       window.clearTimeout(initial);
       window.clearInterval(timer);
     };
-  }, [round.startedAt, round.resolved]);
+  }, [round.startedAt, round.resolved, serverOffsetMs]);
 
   const layer = chosenLayer !== null && chosenLayer <= round.unlocked ? chosenLayer : round.unlocked;
   const fullLayers = useMemo(
@@ -161,9 +165,11 @@ function RoundAudio({
     instruments,
     layer,
     noopLevels,
+    round.startedAt - serverOffsetMs,
   );
 
   const options = searchSongs(query, round.myAttempts);
+  const highlighted = Math.min(activeOption, Math.max(0, options.length - 1));
   const isResolved = round.resolved !== null;
   const gel = gelOf(round.number);
 
@@ -176,8 +182,25 @@ function RoundAudio({
     : Math.round(Math.max(0, MAX_SPEED_BONUS - (liveElapsedMs / 1000) * SPEED_DECAY_PER_SECOND));
   const currentPotential = round.resolved ? round.resolved.points : currentBasePoints + currentSpeedBonus;
 
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (options.length === 0) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveOption((highlighted + 1) % options.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveOption((highlighted - 1 + options.length) % options.length);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      if (!busy) pick(options[highlighted]);
+    } else if (event.key === 'Escape') {
+      setQuery('');
+    }
+  }
+
   function pick(label: string) {
     setChosenLayer(null);
+    setActiveOption(0);
     setQuery('');
     onGuess(label);
     inputRef.current?.focus();
@@ -197,7 +220,7 @@ function RoundAudio({
             <strong>{currentPotential} pts</strong>
             <small>
               {round.resolved
-                ? `${round.resolved.basePoints} + ${round.resolved.speedBonus} vel.`
+                ? `${round.resolved.basePoints} + ${round.resolved.speedBonus} vel.${round.resolved.streakBonus > 0 ? ` + ${round.resolved.streakBonus} seq.` : ''}`
                 : `${currentBasePoints} + ${currentSpeedBonus} vel.`}
             </small>
           </div>
@@ -300,13 +323,27 @@ function RoundAudio({
               autoComplete="off"
               placeholder="Título ou artista"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              role="combobox"
+              aria-expanded={options.length > 0}
+              aria-controls="online-guess-options"
+              aria-activedescendant={options.length > 0 ? `online-option-${highlighted}` : undefined}
+              onKeyDown={handleKeyDown}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setActiveOption(0);
+              }}
             />
             {options.length > 0 && (
-              <ul className="online-options">
-                {options.map((option) => (
-                  <li key={option}>
-                    <button type="button" disabled={busy} onClick={() => pick(option)}>
+              <ul className="online-options" id="online-guess-options" role="listbox">
+                {options.map((option, index) => (
+                  <li key={option} id={`online-option-${index}`} role="option" aria-selected={index === highlighted}>
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      className={index === highlighted ? 'is-active' : undefined}
+                      disabled={busy}
+                      onClick={() => pick(option)}
+                    >
                       {option}
                     </button>
                   </li>
@@ -430,6 +467,12 @@ function PodiumPanel({
             {summary.fastestAverage ? formatSeconds(summary.fastestAverage.avgMs) : 'Nenhum acerto'}
           </small>
         </article>
+
+        <article className="online-stat-card">
+          <span>Maior sequência</span>
+          <strong>{summary.bestStreak ? summary.bestStreak.name : '—'}</strong>
+          <small>{summary.bestStreak ? `${summary.bestStreak.streak} acertos seguidos` : 'Nenhum acerto'}</small>
+        </article>
       </div>
 
       {players.length > 0 && (
@@ -505,8 +548,30 @@ export default function OnlineRoomPage({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [serverOffsetMs, setServerOffsetMs] = useState(0);
 
   const token = session?.token ?? null;
+
+  const applyRoom = useCallback((next: PublicRoom) => {
+    setRoom(next);
+    setServerOffsetMs(next.serverNow - Date.now());
+  }, []);
+
+  const roomPlayers = room?.players;
+  const stagePlayers = useMemo<StagePlayer[]>(
+    () =>
+      (roomPlayers ?? []).map((player) => ({
+        id: player.id,
+        name: player.name,
+        avatar: player.avatar,
+        mood: player.mood,
+        moodAt: player.moodAt - serverOffsetMs,
+        score: player.score,
+        streak: player.streak,
+        isYou: player.id === room?.you?.id,
+      })),
+    [roomPlayers, serverOffsetMs, room?.you?.id],
+  );
 
   const refresh = useCallback(async () => {
     try {
@@ -519,7 +584,7 @@ export default function OnlineRoomPage({ code }: { code: string }) {
         setLoaded(true);
         return;
       }
-      setRoom(data.room);
+      applyRoom(data.room);
       setPacks(data.packs ?? []);
       setError('');
       setLoaded(true);
@@ -527,7 +592,7 @@ export default function OnlineRoomPage({ code }: { code: string }) {
       setError(cause instanceof Error ? cause.message : 'Falha de conexão com a sala.');
       setLoaded(true);
     }
-  }, [code, token]);
+  }, [code, token, applyRoom]);
 
   useEffect(() => {
     const initial = window.setTimeout(() => void refresh(), 0);
@@ -541,18 +606,18 @@ export default function OnlineRoomPage({ code }: { code: string }) {
   useEffect(() => {
     const until = room?.round?.resolved?.until;
     if (!until) return;
-    const wait = Math.max(250, until - Date.now() + 180);
+    const wait = Math.max(250, until - serverOffsetMs - Date.now() + 180);
     const timer = window.setTimeout(() => void refresh(), wait);
     return () => window.clearTimeout(timer);
-  }, [room?.round?.index, room?.round?.resolved?.until, refresh]);
+  }, [room?.round?.index, room?.round?.resolved?.until, serverOffsetMs, refresh]);
 
   useEffect(() => {
     const deadlineAt = room?.round && !room.round.resolved ? room.round.deadlineAt : null;
     if (!deadlineAt) return;
-    const wait = Math.max(200, deadlineAt - Date.now() + 180);
+    const wait = Math.max(200, deadlineAt - serverOffsetMs - Date.now() + 180);
     const timer = window.setTimeout(() => void refresh(), wait);
     return () => window.clearTimeout(timer);
-  }, [room?.round, refresh]);
+  }, [room?.round, serverOffsetMs, refresh]);
 
   async function postAction(body: Record<string, unknown>) {
     if (!token) throw new Error('Entre na sala para participar.');
@@ -563,7 +628,7 @@ export default function OnlineRoomPage({ code }: { code: string }) {
     });
     const data = (await response.json()) as { room?: PublicRoom; error?: string };
     if (!response.ok || !data.room) throw new Error(data.error ?? 'Não foi possível atualizar a sala.');
-    setRoom(data.room);
+    applyRoom(data.room);
     return data.room;
   }
 
@@ -600,7 +665,7 @@ export default function OnlineRoomPage({ code }: { code: string }) {
       sessionStorage.removeItem('stemshits:online:pending-profile');
       sessionStorage.setItem(sessionKey, JSON.stringify(nextSession));
       setSessionOverride(nextSession);
-      setRoom(data.room);
+      applyRoom(data.room);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Falha ao entrar na sala.');
     } finally {
@@ -682,7 +747,10 @@ export default function OnlineRoomPage({ code }: { code: string }) {
   const myVote = myPlayer?.vote ?? null;
   const myCountVote = myPlayer?.countVote ?? 5;
   const totalPackVotes = room.players.filter((player) => player.vote !== null).length;
-  const celebrating = Boolean(room.round?.resolved?.reason === 'solved' && room.round.resolved.winnerId === me?.id);
+  const resolvedRound = room.round?.resolved ?? null;
+  const celebrating = Boolean(resolvedRound?.reason === 'solved' && resolvedRound.winnerId === me?.id);
+  const celebrateKey =
+    resolvedRound?.reason === 'solved' && room.round ? `${room.round.index}-${resolvedRound.winnerId}` : '';
 
   if (canJoin) {
     return (
@@ -770,6 +838,33 @@ export default function OnlineRoomPage({ code }: { code: string }) {
         </div>
       </header>
 
+      <section className="online-stage-section">
+        <OnlineStage players={stagePlayers} celebrateKey={celebrateKey} />
+        <aside className="online-amp online-feed-panel">
+          <h2>Movimento da sala</h2>
+          <div className="online-feed">
+            {room.actions
+              .slice(-18)
+              .reverse()
+              .map((action) => (
+                <div key={action.id} className={`online-feed-item kind-${action.kind}`}>
+                  <span>
+                    <strong>{action.playerId === me?.id ? 'Você' : action.name}</strong> {action.text}
+                  </span>
+                  {action.points ? (
+                    <b>
+                      +{action.points}
+                      {action.speedBonus ? <small> (+{action.speedBonus} vel.)</small> : null}
+                      {action.streakBonus ? <small> (+{action.streakBonus} seq.)</small> : null}
+                    </b>
+                  ) : null}
+                </div>
+              ))}
+            {room.actions.length === 0 && <p>As ações da partida aparecem aqui.</p>}
+          </div>
+        </aside>
+      </section>
+
       {room.status !== 'finished' && (
         <section className="online-players" aria-label="Jogadores na sala">
           {room.players.map((player) => {
@@ -802,6 +897,7 @@ export default function OnlineRoomPage({ code }: { code: string }) {
                   <span className="online-player-state">
                     {stateLabel}
                     {player.wins > 0 ? ` · ${player.wins} ${player.wins === 1 ? 'acerto' : 'acertos'}` : ''}
+                    {player.streak >= 2 ? ` · ${player.streak} seguidas` : ''}
                   </span>
                 </div>
                 <b className="online-player-score">{player.score} pts</b>
@@ -886,6 +982,7 @@ export default function OnlineRoomPage({ code }: { code: string }) {
           onGuess={(guess) => void runAction({ kind: 'guess', guess }, true)}
           onSkip={() => void runAction({ kind: 'skip' }, true)}
           guessError={guessError}
+          serverOffsetMs={serverOffsetMs}
         />
       )}
 
@@ -901,29 +998,6 @@ export default function OnlineRoomPage({ code }: { code: string }) {
           onChooseAnotherPack={() => void runAction({ kind: 'rematch', mode: 'lobby' })}
         />
       )}
-
-      <section className="online-amp online-feed-panel">
-        <h2>Movimento da sala</h2>
-        <div className="online-feed">
-          {room.actions
-            .slice(-18)
-            .reverse()
-            .map((action) => (
-              <div key={action.id} className={`online-feed-item kind-${action.kind}`}>
-                <span>
-                  <strong>{action.playerId === me?.id ? 'Você' : action.name}</strong> {action.text}
-                </span>
-                {action.points ? (
-                  <b>
-                    +{action.points}
-                    {action.speedBonus ? <small> (+{action.speedBonus} vel.)</small> : null}
-                  </b>
-                ) : null}
-              </div>
-            ))}
-          {room.actions.length === 0 && <p>As ações da partida aparecem aqui.</p>}
-        </div>
-      </section>
 
       {error && (
         <p className="online-error" role="alert">
