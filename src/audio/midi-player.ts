@@ -14,12 +14,13 @@ export class MidiPlayer {
   private readonly channels: number[][];
   private readonly hits = LAYER_CHANNELS.map(() => 0);
   private synth: WorkletSynthesizer | null = null;
+  private sequencer: Sequencer | null = null;
 
   constructor(order: readonly number[]) {
     this.channels = order.map((part) => LAYER_CHANNELS[part]);
   }
 
-  async load([url]: string[], signal: AbortSignal): Promise<void> {
+  async load([url]: string[], signal: AbortSignal, offsetSeconds = 0): Promise<void> {
     const [song] = await Promise.all([
       this.fetchFile(url, signal).then((response) => response.json() as Promise<SongFile>),
       this.context.audioWorklet.addModule('/timbres/processor.js'),
@@ -45,6 +46,14 @@ export class MidiPlayer {
     sequencer.loadNewSongList([{ binary: Uint8Array.from(atob(song.midi), (letter) => letter.charCodeAt(0)).buffer }]);
     sequencer.loopCount = Infinity;
     sequencer.play();
+    this.sequencer = sequencer;
+    if (offsetSeconds > 0) this.seek(offsetSeconds);
+  }
+
+  seek(elapsedSeconds: number): void {
+    const seq = this.sequencer;
+    if (!seq || !Number.isFinite(elapsedSeconds) || elapsedSeconds <= 0) return;
+    if (seq.duration > 0) seq.currentTime = elapsedSeconds % seq.duration;
   }
 
   select(layer: number): void {

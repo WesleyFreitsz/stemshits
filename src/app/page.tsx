@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { packs } from '../server/songs';
 import { gels } from '../stage/cast';
 import type { InstrumentKind } from '../stage/instruments';
@@ -22,6 +23,12 @@ export default function HomePage() {
           <a href="#pacotes" className={`enamel ${styles.start}`}>
             Escolher um pacote
           </a>
+          <Link href="/online" className={`enamel ${styles.start}`}>
+            Disputar online
+          </Link>
+          <Link href="/diaria" className={`enamel ${styles.start}`}>
+            Música do dia
+          </Link>
         </div>
       </header>
       <PackWall packs={packs.map(({ slug, name, set, gel, songs }) => ({ slug, name, set, gel, count: songs.length }))} />

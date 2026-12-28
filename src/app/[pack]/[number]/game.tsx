@@ -20,6 +20,7 @@ interface GameProps {
   layers: readonly string[];
   order: readonly number[];
   sources: readonly string[];
+  daily?: { dateKey: string; dateLabel: string };
 }
 
 const amount = (count: number) => (count === 1 ? '1 instrumento' : `${count} instrumentos`);
@@ -38,9 +39,9 @@ function PlayIcon({ shape }: { shape: keyof typeof icons }) {
   );
 }
 
-export function Game({ pack, number, total, layers, order, sources }: GameProps) {
+export function Game({ pack, number, total, layers, order, sources, daily }: GameProps) {
   const { progress, save } = useProgress();
-  const key = roundKey(pack.slug, number);
+  const key = daily ? `diaria/${daily.dateKey}` : roundKey(pack.slug, number);
   const round = roundOf(progress, key);
   const unlocked = unlockedLayers(round);
   const over = isOver(round);
@@ -54,14 +55,18 @@ export function Game({ pack, number, total, layers, order, sources }: GameProps)
   const { status, playing, toggle, retry } = usePlayer(sources, order, instruments, layer, moveBand);
 
   const [query, setQuery] = useState('');
+  const [activeOption, setActiveOption] = useState(0);
   const [failed, setFailed] = useState(false);
   const [checking, startChecking] = useTransition();
   const input = useRef<HTMLInputElement>(null);
   const options = searchSongs(query, round.attempts);
+  const safeActive = options.length > 0 ? Math.min(activeOption, options.length - 1) : 0;
 
-  const next = Array.from({ length: total - 1 }, (_, step) => ((number + step) % total) + 1).find(
-    (candidate) => !isOver(roundOf(progress, roundKey(pack.slug, candidate))),
-  );
+  const next = daily
+    ? undefined
+    : Array.from({ length: total - 1 }, (_, step) => ((number + step) % total) + 1).find(
+        (candidate) => !isOver(roundOf(progress, roundKey(pack.slug, candidate))),
+      );
 
   function guess(value: string | null) {
     setFailed(false);
@@ -71,11 +76,30 @@ export function Game({ pack, number, total, layers, order, sources }: GameProps)
         save(key, applyGuess(round, value, result));
         setChosenLayer(null);
         setQuery('');
+        setActiveOption(0);
         if (!result.answer) input.current?.focus();
       } catch {
         setFailed(true);
       }
     });
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (options.length === 0) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveOption((idx) => (idx + 1) % options.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveOption((idx) => (idx - 1 + options.length) % options.length);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      if (!checking) guess(options[safeActive]);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      setQuery('');
+      setActiveOption(0);
+    }
   }
 
   return (
@@ -93,8 +117,8 @@ export function Game({ pack, number, total, layers, order, sources }: GameProps)
           <Link href="/" className="wordmark">
             stemshits
           </Link>
-          <Link href={`/${pack.slug}`} className="enamel dark">
-            Pacote {pack.name}
+          <Link href={daily ? '/online' : `/${pack.slug}`} className="enamel dark">
+            {daily ? 'Duelo online' : `Pacote ${pack.name}`}
           </Link>
         </nav>
         <div className={styles.sign} aria-live="polite" data-over={over}>
@@ -106,7 +130,7 @@ export function Game({ pack, number, total, layers, order, sources }: GameProps)
               </p>
             </>
           ) : (
-            <h1>Música misteriosa {number}</h1>
+            <h1>{daily ? `Música do dia (${daily.dateLabel})` : `Música misteriosa ${number}`}</h1>
           )}
         </div>
       </div>
@@ -161,8 +185,8 @@ export function Game({ pack, number, total, layers, order, sources }: GameProps)
                 ? `Você acertou com ${amount(round.attempts.length)}: ${points(round)} de ${LAYER_COUNT} pontos.`
                 : 'Essa escapou. Ouça a versão completa para lembrar da próxima vez.'}
             </p>
-            <Link className="enamel" href={next ? `/${pack.slug}/${next}` : `/${pack.slug}`}>
-              {next ? `Ir para a música ${next}` : 'Ver o resultado'}
+            <Link className="enamel" href={daily ? '/' : next ? `/${pack.slug}/${next}` : `/${pack.slug}`}>
+              {daily ? 'Ver pacotes' : next ? `Ir para a música ${next}` : 'Ver o resultado'}
             </Link>
             {round.answer?.link && (
               <a className="enamel dark" href={round.answer.link} target="_blank" rel="noreferrer">
@@ -181,13 +205,22 @@ export function Game({ pack, number, total, layers, order, sources }: GameProps)
                 autoComplete="off"
                 placeholder="Título ou artista"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setActiveOption(0);
+                }}
+                onKeyDown={handleKeyDown}
               />
               {options.length > 0 && (
                 <ul className={styles.options}>
-                  {options.map((option) => (
+                  {options.map((option, idx) => (
                     <li key={option}>
-                      <button type="button" disabled={checking} onClick={() => guess(option)}>
+                      <button
+                        type="button"
+                        disabled={checking}
+                        data-active={idx === safeActive}
+                        onClick={() => guess(option)}
+                      >
                         {option}
                       </button>
                     </li>
